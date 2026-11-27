@@ -1,151 +1,74 @@
-import { ArrowRight, ExternalLink, Github } from "lucide-react";
+import { useState } from "react";
+import { Search } from "lucide-react";
+import { categories } from "@/data/categories";
+import { projects } from "@/data/projects";
+import { useLanguage } from "@/i18n/language-context";
+import { ProjectCard } from "./ProjectCard";
+import { Reveal } from "./Reveal";
 
-const projects = [
-  {
-    id: 1,
-    title: "eMnIA",
-    description: "A web application providing assistance to kinesitherapists in the establishment of BDK.",
-    image: "/projects/eMnIA1.png",
-    tags: ["FastAPI", "MongoDB", "OpenCV", "MediaPipe", "Yolov11", "Docker"],
-    demoUrl: "#",
-    githubUrl: "https://github.com/jaja07/PING-35",
-  },
-  {
-    id: 2,
-    title: "RFID Machine Learning",
-    description:
-      "Predicting and verifying the contents of boxes as they move along conveyor belts.",
-    image: "/projects/rfid.png",
-    tags: [
-      "Scikit Learn",
-      "Python",
-      "Numpy",
-      "Pandas",
-      "Matplotlib",
-      "C#",
-      "Flask",
-      "ASP.NET",
-      "JavaScript",
-    ],
-    demoUrl: "#",
-    githubUrl: "https://github.com/jaja07/Projet-S8",
-  },
-  {
-    id: 3,
-    title: "Gocod",
-    description:
-      "Developer assistance tool for creating projects from templates and a questionnaire.",
-    image: "/projects/project3.png",
-    tags: ["FastAPI", "MongoDB", "Neo4j", "Docker"],
-    demoUrl: "#",
-    githubUrl: "https://github.com/jaja07/Gocod",
-  },
-  {
-    id: 4,
-    title: "WebScraping",
-    description:
-      "Web application for comparing football jersey prices on three websites: Nike, Unisport, and Foot.fr",
-    image: "/projects/webscraping.png",
-    tags: ["Flask", "Scrapy", "Docker"],
-    demoUrl: "#",
-    githubUrl: "https://github.com/jaja07/WebScrapingV2"
-  },
-  {
-    id: 5,
-    title: "Diabetes Prediction",
-    description:
-      "End-to-end machine learning project to predict the likelihood of diabetes based on user-provided health data",
-    image: "/projects/portfolio.png",
-    tags: ["Flask", "Scikit Learn", "Pandas", "NumPy", "Matplotlib", "Machine Learning"],
-    demoUrl: "#",
-    githubUrl: "https://github.com/jaja07/Diabetes-Prediction"
-  },
-  {
-    id: 6,
-    title: "MLOPs Project",
-    description:
-      "End-to-end MLOps project for training, deploying, and monitoring a machine learning model using CI/CD pipelines and Docker.",
-    image: "/projects/mlops.jpg",
-    tags: ["Docker", "MLflow", "DVC", "Machine Learning", "CI/CD", "GitHub Actions", "FastAPI", "AWS ECS"],
-    demoUrl: "#",
-    githubUrl: "https://github.com/jaja07/mlops-project"
-  }
-];
+function normalizeSearch(text) {
+  return text.trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+}
 
-export const ProjectsSection = () => {
+export function ProjectsSection() {
+  const { lang, t } = useLanguage();
+  const [query, setQuery] = useState("");
+  const needle = normalizeSearch(query);
+  // La recherche porte sur les textes de la langue affichée, plus le nom et la stack.
+  const visibleProjects = needle ? projects.filter((project) => {
+    const searchableText = [
+      project.name,
+      project.tagline[lang],
+      project.summary[lang],
+      categories[project.category].label[lang],
+      ...project.stack,
+    ].join(" ");
+    return normalizeSearch(searchableText).includes(needle);
+  }) : projects;
+
   return (
-    <section id="projects" className="py-24 px-4 relative">
-      <div className="container mx-auto max-w-5xl">
-        <h2 className="text-3xl md:text-4xl font-bold mb-4 text-center">
-          {" "}
-          Featured <span className="text-primary"> Projects </span>
-        </h2>
-
-        <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
-          Here are some of my recent projects. Each project was carefully
-          crafted with attention to detail, performance, and user experience.
-        </p>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {projects.map((project) => (
-              <div
-                key={project.id}
-                className="group bg-card rounded-lg overflow-hidden shadow-xs card-hover"
-              >
-              <div className="h-48 overflow-hidden">
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                />
-              </div>
-
-              <div className="p-6">
-                <div className="flex flex-wrap gap-2 mb-4">
-                  {project.tags.map((tag, idx) => (
-                    <span key={project.id + '-' + idx} className="px-2 py-1 text-xs font-medium border rounded-full bg-secondary text-secondary-foreground">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-
-                <h3 className="text-xl font-semibold mb-1"> {project.title}</h3>
-                <p className="text-muted-foreground text-sm mb-4">
-                  {project.description}
-                </p>
-                <div className="flex justify-between items-center">
-                  <div className="flex space-x-3">
-                    <a
-                      href={project.demoUrl}
-                      target="_blank"
-                      className="text-foreground/80 hover:text-primary transition-colors duration-300"
-                    >
-                      <ExternalLink size={20} />
-                    </a>
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      className="text-foreground/80 hover:text-primary transition-colors duration-300"
-                    >
-                      <Github size={20} />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
+    <section
+      id="projects"
+      aria-labelledby="projects-title"
+      className="relative mx-auto max-w-7xl scroll-mt-20 px-4 py-16 text-left sm:px-6 lg:px-8"
+    >
+      <Reveal className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <h2 id="projects-title" className="text-3xl font-bold tracking-tight md:text-4xl">{t.projects.title}</h2>
+        <label className="relative block w-full lg:w-96">
+          <span className="sr-only">{t.projects.searchLabel}</span>
+          <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t.projects.searchPlaceholder}
+            className="h-12 w-full rounded-2xl border-2 border-slate-200 bg-white pr-4 pl-12 font-medium text-slate-900 shadow-sm outline-none placeholder:text-slate-500 focus:border-primary focus:ring-4 focus:ring-primary/15 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-primary"
+          />
+        </label>
+      </Reveal>
+      <p role="status" className="sr-only">
+        {t.projects.count(visibleProjects.length)}
+      </p>
+      {visibleProjects.length > 0 ? (
+        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:gap-8 xl:grid-cols-3">
+          {visibleProjects.map((project, index) => (
+            <Reveal key={project.slug} delay={(index % 3) * 120}>
+              <ProjectCard project={project} index={index} />
+            </Reveal>
           ))}
         </div>
-
-        <div className="text-center mt-12">
-          <a
-            className="cosmic-button w-fit flex items-center mx-auto gap-2"
-            target="_blank"
-            href="https://github.com/jaja07"
+      ) : (
+        <div className="mt-12 rounded-2xl border border-dashed border-slate-300 py-16 text-center dark:border-slate-700">
+          <p>{t.projects.empty}</p>
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            className="hero-action mt-4 border border-border bg-card hover:border-primary"
           >
-            Check My Github <ArrowRight size={16} />
-          </a>
+            {t.projects.reset}
+          </button>
         </div>
-      </div>
+      )}
     </section>
   );
-};
+}

@@ -1,46 +1,36 @@
 import { Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useColorMode } from "@/hooks/use-document-theme";
+import { useLanguage } from "@/i18n/language-context";
 
-export const ThemeToggle = () => {
-  const [isDarkMode, setIsDarkMode] = useState(false);
-
-  useEffect(() => {
-    const storedTheme = localStorage.getItem("theme");
-    if (storedTheme === "dark") {
-      setIsDarkMode(true);
-      document.documentElement.classList.add("dark");
-    } else {
-      localStorage.setItem("theme", "light");
-      setIsDarkMode(false);
-    }
-  }, []);
+// Bouton clair / sombre. Le thème enregistré est appliqué au démarrage dans main.jsx.
+export const ThemeToggle = ({ className }) => {
+  const isDarkMode = useColorMode() === "dark";
+  const { t } = useLanguage();
+  const label = isDarkMode ? t.preferences.toLight : t.preferences.toDark;
 
   const toggleTheme = () => {
-    if (isDarkMode) {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-      setIsDarkMode(false);
-    } else {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-      setIsDarkMode(true);
+    const nextTheme = isDarkMode ? "light" : "dark";
+    document.documentElement.classList.toggle("dark", nextTheme === "dark");
+    try {
+      localStorage.setItem("theme", nextTheme);
+    } catch {
+      // Stockage indisponible : le thème vaut pour cette visite seulement.
     }
   };
 
   return (
     <button
+      type="button"
       onClick={toggleTheme}
+      aria-label={label}
+      title={label}
       className={cn(
-        "fixed max-sm:hidden top-5 right-5 z-50 p-2 rounded-full transition-colors duration-300",
-        "focus:outlin-hidden"
+        "grid size-9 place-items-center rounded-full text-foreground/80 transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none",
+        className,
       )}
     >
-      {isDarkMode ? (
-        <Sun className="h-6 w-6 text-yellow-300" />
-      ) : (
-        <Moon className="h-6 w-6 text-blue-900" />
-      )}
+      {isDarkMode ? <Sun aria-hidden="true" className="size-5 text-yellow-300" /> : <Moon aria-hidden="true" className="size-5" />}
     </button>
   );
 };

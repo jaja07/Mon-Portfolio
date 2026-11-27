@@ -1,101 +1,94 @@
-import { useState, useEffect } from "react";
-import { ArrowDown } from "lucide-react";
+import { Download, Eye, Mail, Palette } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useLanguage } from "@/i18n/language-context";
+import { GithubIcon, LinkedinIcon, MediumIcon, XIcon } from "./icons/BrandIcons";
+import { Reveal } from "./Reveal";
 
-// La liste des titres reste la même.
-const rotatingTitles = [
-  "Jarfino HOUNGBADJI",
-  "an AI Engineer",
-  "a Software Engineer",
-  "a machine learning Engineer",
-  "a data scientist",
+const socialLinks = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/jarfino-houngbadji/", icon: LinkedinIcon },
+  { label: "X", href: "https://x.com/edjr0sse", icon: XIcon },
+  { label: "GitHub", href: "https://github.com/jaja07", icon: GithubIcon },
+  { label: "Medium", href: "https://medium.com/@jarfinohoungbadji", icon: MediumIcon },
+  { label: "E-mail", href: "mailto:jarfino.houngbadji@edu.ece.fr", icon: Mail },
 ];
 
 export const HeroSection = () => {
-  // --- Nouveaux états pour gérer l'animation de frappe ---
-  const [loopNum, setLoopNum] = useState(0);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [text, setText] = useState("");
-  const [delta, setDelta] = useState(300); // Vitesse initiale de frappe
-
-  // --- Constantes pour les vitesses et la pause ---
-  const typingSpeed = 150; // Vitesse de frappe en ms
-  const deletingSpeed = 100; // Vitesse de suppression en ms
-  const pauseDuration = 2000; // Pause à la fin d'un mot
-
-  // --- Le useEffect qui gère toute la logique ---
-  useEffect(() => {
-    let ticker = setInterval(() => {
-      tick();
-    }, delta);
-
-    return () => clearInterval(ticker);
-  }, [text]); // L'effet se redéclenche quand `text` est mis à jour.
-
-  const tick = () => {
-    let i = loopNum % rotatingTitles.length;
-    let fullText = rotatingTitles[i];
-    let updatedText = isDeleting
-      ? fullText.substring(0, text.length - 1)
-      : fullText.substring(0, text.length + 1);
-
-    setText(updatedText);
-
-    // --- Logique de vitesse et de changement d'état (sans accélération) ---
-
-    // Cas 1: Le mot est entièrement tapé -> On fait une pause.
-    if (!isDeleting && updatedText === fullText) {
-      setIsDeleting(true);
-      setDelta(pauseDuration);
-    }
-    // Cas 2: Le mot est entièrement supprimé -> On passe au mot suivant.
-    else if (isDeleting && updatedText === "") {
-      setIsDeleting(false);
-      setLoopNum(loopNum + 1);
-      setDelta(typingSpeed);
-    }
-    // Cas 3: On est en train de supprimer -> Vitesse de suppression constante.
-    else if (isDeleting) {
-      setDelta(deletingSpeed);
-    }
-    // Note: La vitesse de frappe est gérée dans le cas 2.
-  };
+  const { t } = useLanguage();
 
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex flex-col items-center justify-center px-4"
+      aria-labelledby="profile-name"
+      className="relative flex min-h-svh items-center justify-center px-6 pt-24 pb-12 sm:py-28"
     >
-      <div className="container max-w-4xl mx-auto text-center z-10">
-        <div className="space-y-6">
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight">
-            <span className="opacity-0 animate-fade-in"> Hi, I'm</span>
+      <div id="about" className="relative w-full max-w-3xl scroll-mt-24 text-center">
+        {/* Apparition en cascade au chargement (delay en ms) */}
+        <Reveal
+          as="h1"
+          id="profile-name"
+          className="text-3xl font-bold tracking-tight sm:text-5xl lg:text-6xl"
+        >
+          {t.hero.greeting} <span className="text-primary">Jarfino</span>
+        </Reveal>
+        <Reveal as="p" delay={120} className="mt-3 text-xl font-semibold sm:text-2xl">
+          {t.hero.role}
+        </Reveal>
+        <Reveal as="p" delay={240} className="mx-auto mt-5 max-w-2xl text-pretty leading-relaxed text-foreground/80 sm:text-lg">
+          {t.hero.bio}
+        </Reveal>
+        {/* Passions : séparées de la présentation par un petit trait d'accent et mises en italique */}
+        <Reveal
+          as="p"
+          delay={320}
+          className="mx-auto mt-6 max-w-2xl italic text-foreground/75 before:mx-auto before:mb-5 before:block before:h-0.5 before:w-12 before:rounded-full before:bg-primary/60"
+        >
+          {t.hero.hobbies}
+        </Reveal>
 
-            {/* Le span affiche maintenant le texte géré par notre logique. */}
-            {/* La classe `wrap` est pour le curseur clignotant (voir CSS). */}
-            <span className="text-primary wrap">
-              {" "}
-              {text}
-            </span>
-          </h1>
-
-          {/* <p className="text-lg md:text-xl text-muted-foreground max-2-2xl mx-auto opacity-0 animate-fade-in-delay-3">
-            I'm an AI & ML engineer. I'm passionate about building machine
-            learning and AI based solutions.
-          </p> */}
-
-          <div className="pt-4 opacity-0 animate-fade-in-delay-4">
-            <a href="#projects" className="cosmic-button">
-              View My Work
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex flex-col items-center animate-bounce">
-        <span className="text-sm text-muted-foreground mb-2"> Scroll </span>
-        <ArrowDown className="h-5 w-5 text-primary" />
+        <Reveal delay={420} className="mt-10 flex flex-wrap justify-center gap-3">
+          <a
+            href="#projects"
+            className="hero-action bg-slate-900 text-white shadow-lg hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
+          >
+            <Eye aria-hidden="true" />
+            {t.hero.projects}
+          </a>
+          <Link
+            to="/themes"
+            className="hero-action border-2 border-slate-200 bg-white/60 text-slate-700 shadow-sm backdrop-blur hover:border-primary dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:border-primary"
+          >
+            <Palette aria-hidden="true" />
+            {t.hero.themes}
+          </Link>
+          <a
+            href={`${import.meta.env.BASE_URL}Jarfino_HOUNGBADJI.pdf`}
+            download="Jarfino_HOUNGBADJI.pdf"
+            className="hero-action bg-emerald-700 text-white shadow-lg hover:bg-emerald-800"
+          >
+            <Download aria-hidden="true" />
+            {t.hero.cv}
+          </a>
+        </Reveal>
+        <Reveal as="ul" delay={520} aria-label={t.hero.socials} className="mt-8 flex items-center justify-center gap-2">
+          {socialLinks.map((link) => {
+            const { label, href, icon: Icon } = link;
+            const external = !href.startsWith("mailto:");
+            return (
+              <li key={label}>
+                <a
+                  href={href}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noopener noreferrer" : undefined}
+                  aria-label={label}
+                  className="block rounded-lg p-2 text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                >
+                  <Icon className="size-5" aria-hidden="true" />
+                </a>
+              </li>
+            );
+          })}
+        </Reveal>
       </div>
     </section>
   );
 };
-
