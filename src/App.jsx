@@ -1,5 +1,5 @@
 import { useLayoutEffect } from "react";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { Home } from "./pages/Home";
 import { NotFound } from "./pages/NotFound";
 import { Themes } from "./pages/Themes";
@@ -20,6 +20,13 @@ function ProjectScroll() {
   return null;
 }
 
+// Alias anglais : /projects/:slug redirige vers l'URL canonique /projets/:slug.
+function ProjectAliasRedirect() {
+  const { slug } = useParams();
+  const { hash } = useLocation();
+  return <Navigate to={`/projets/${slug}${hash}`} replace />;
+}
+
 function App() {
   return (
     <>
@@ -30,6 +37,7 @@ function App() {
           <Route index element={<Home />} />
           <Route path="/themes" element={<Themes />} />
           <Route path="/projets/:slug" element={<ProjectDetail />} />
+          <Route path="/projects/:slug" element={<ProjectAliasRedirect />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
